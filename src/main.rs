@@ -4,7 +4,7 @@ mod weather_codes;
 
 use eframe::egui;
 use weather_service::{fetch_weather, CurrentWeather};
-use weather_utils::{format_temperature, format_time};
+use weather_utils::{format_temperature, format_time_date, format_time_hour};
 use weather_codes::weather_icon_filename;
 use image::GenericImageView;
 use tokio;
@@ -96,7 +96,11 @@ impl eframe::App for WeatherApp {
                     );
 
                     ui.label(
-                        egui::RichText::new(format_time(&weather.time))
+                        egui::RichText::new(format_time_date(&weather.time))
+                            .size(12.0)
+                    );
+                    ui.label(
+                        egui::RichText::new(format_time_hour(&weather.time))
                             .size(12.0)
                     );
                 } else if let Some(error) = &self.error {
