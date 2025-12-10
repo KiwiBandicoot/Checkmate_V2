@@ -43,7 +43,6 @@ impl eframe::App for WeatherApp {
             });
         }
 
-        // Check for results from the async task
         if let Some(receiver) = &self.receiver {
             if let Ok(result) = receiver.try_recv() {
                 match result {
@@ -61,7 +60,6 @@ impl eframe::App for WeatherApp {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.vertical_centered(|ui| {
                 if let Some(weather) = &self.weather {
-                    // City label
                     ui.label(
                         egui::RichText::new("Auckland Weather")
                             .size(14.0)
@@ -69,7 +67,6 @@ impl eframe::App for WeatherApp {
                     );
                     ui.add_space(5.0);
         
-                    // Load PNG icon
                     let icon_path = weather_icon_filename(weather.weathercode);
                     if let Ok(bytes) = std::fs::read(icon_path) {
                         if let Ok(image) = image::load_from_memory(&bytes) {
@@ -93,13 +90,11 @@ impl eframe::App for WeatherApp {
                             .size(20.0)
                     );
 
-                    // Weather description
                     ui.label(
                         egui::RichText::new(format!("Weather code: {}", weather.weathercode))
                             .size(14.0)
                     );
 
-                    // Time
                     ui.label(
                         egui::RichText::new(format_time(&weather.time))
                             .size(12.0)
@@ -119,7 +114,7 @@ async fn main() -> Result<(), eframe::Error> {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([200.0, 200.0])
             .with_resizable(false),
-        ..Default::default() // no app_icon to avoid Windows winapi errors
+        ..Default::default()
     };
 
     eframe::run_native(
