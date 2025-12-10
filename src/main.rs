@@ -82,17 +82,12 @@ impl eframe::App for WeatherApp {
                                 color_image,
                                 Default::default(),
                             );
-                            ui.add(egui::Image::new(&texture).max_size(egui::vec2(32.0, 32.0))); // adjust size
+                            ui.add(egui::Image::new(&texture).max_size(egui::vec2(40.0, 40.0)));
                         }
                     }
                     ui.label(
                         egui::RichText::new(format_temperature(weather.temperature))
                             .size(20.0)
-                    );
-
-                    ui.label(
-                        egui::RichText::new(format!("Weather code: {}", weather.weathercode))
-                            .size(14.0)
                     );
 
                     ui.label(
