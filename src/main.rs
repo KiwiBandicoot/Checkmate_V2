@@ -112,12 +112,12 @@ async fn main() -> Result<(), eframe::Error> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([200.0, 200.0])
-            .with_resizable(false),
+            .with_resizable(true),
         ..Default::default()
     };
 
     eframe::run_native(
-        "Weather App",
+        "Checkmate",
         options,
         Box::new(|_cc| Box::new(WeatherApp::default())),
     )
