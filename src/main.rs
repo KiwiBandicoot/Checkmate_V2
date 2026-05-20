@@ -9,6 +9,7 @@ use weather_codes::weather_icon_filename;
 use image::GenericImageView;
 use tokio;
 use std::sync::mpsc::{channel, Receiver};
+use std::time::Duration;
 struct WeatherApp {
     weather: Option<CurrentWeather>,
     loading: bool,
@@ -101,7 +102,10 @@ impl eframe::App for WeatherApp {
                 } else if let Some(error) = &self.error {
                     ui.label(format!("Error: {}", error));
                 } else {
-                    ui.label("Loading weather...");
+                    ui.label("Checkmate checking weather");
+                    ui.add_space(6.0);
+                    ui.add(egui::Spinner::new().size(20.0));
+                    ctx.request_repaint_after(Duration::from_millis(16));
                 }
             });
         });
