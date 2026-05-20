@@ -1,6 +1,6 @@
 pub fn weather_icon_filename(code: u8) -> &'static str {
     match code {
-        0 => "assets/clear.png",
+        0 => "assets/sun.png",
         1..=3 => "assets/partly_cloudy.png",
         45 | 48 => "assets/fog.png",
         51..=55 => "assets/rain.png",
