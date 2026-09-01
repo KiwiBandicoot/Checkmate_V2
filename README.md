@@ -1,3 +1,4 @@
-Checkmate_V2
-
-This is Checkmate remade in Rust, to tell the weather.
+```yaml
+Name: Checkmate_V2
+I open it up and it checks the weather in Auckland, cosmic level stuff.
+```
