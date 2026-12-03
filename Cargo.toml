@@ -13,3 +13,4 @@ chrono = { version = "0.4", features = ["serde"] }
 chrono-tz = "0.8"
 winapi = { version = "0.3.9", features = ["winuser"] }
 image = "0.24"
+dotenvy = "0.15"

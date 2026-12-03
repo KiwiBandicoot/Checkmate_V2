@@ -3,7 +3,7 @@ mod weather_utils;
 mod weather_codes;
 
 use eframe::egui;
-use weather_service::{fetch_weather, CurrentWeather};
+use weather_service::{fetch_weather_for_location, CurrentWeather};
 use weather_utils::{format_temperature, format_time_date, format_time_hour};
 use weather_codes::weather_icon_filename;
 use image::GenericImageView;
@@ -13,15 +13,19 @@ use std::time::Duration;
 
 struct WeatherApp {
     weather: Option<CurrentWeather>,
+    location_query: String,
+    location_name: Option<String>,
     loading: bool,
     error: Option<String>,
-    receiver: Option<Receiver<Result<CurrentWeather, String>>>,
+    receiver: Option<Receiver<Result<(String, CurrentWeather), String>>>,
 }
 
 impl Default for WeatherApp {
     fn default() -> Self {
         Self {
             weather: None,
+            location_query: "Auckland".to_string(),
+            location_name: None,
             loading: true,
             error: None,
             receiver: None,
@@ -31,17 +35,14 @@ impl Default for WeatherApp {
 
 impl eframe::App for WeatherApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if self.loading && self.weather.is_none() && self.error.is_none() {
+        if self.loading && self.receiver.is_none() {
             let ctx_clone = ctx.clone();
             let (sender, receiver) = channel();
             self.receiver = Some(receiver);
-            self.loading = false;
+            let location_query = self.location_query.clone();
 
             tokio::spawn(async move {
-                let result = match fetch_weather(-36.8485, 174.7633).await {
-                    Ok(weather) => Ok(weather),
-                    Err(err) => Err(err.to_string()),
-                };
+                let result = fetch_weather_for_location(&location_query).await;
                 let _ = sender.send(result);
                 ctx_clone.request_repaint();
             });
@@ -50,22 +51,52 @@ impl eframe::App for WeatherApp {
         if let Some(receiver) = &self.receiver {
             if let Ok(result) = receiver.try_recv() {
                 match result {
-                    Ok(weather) => {
+                    Ok((location_name, weather)) => {
                         self.weather = Some(weather);
+                        self.location_name = Some(location_name);
+                        self.loading = false;
                     }
                     Err(err) => {
                         self.error = Some(err);
+                        self.loading = false;
                     }
                 }
                 self.receiver = None;
             }
         }
 
+        let mut search_requested = false;
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.vertical_centered(|ui| {
+                ui.label(
+                    egui::RichText::new("CheckMate")
+                        .size(16.0)
+                        .strong()
+                        .color(egui::Color32::LIGHT_BLUE),
+                );
+                ui.add_space(6.0);
+
+                ui.add_enabled_ui(!self.loading, |ui| {
+                    ui.horizontal(|ui| {
+                        let response = ui.add_sized(
+                            [120.0, 24.0],
+                            egui::TextEdit::singleline(&mut self.location_query),
+                        );
+                        if response.lost_focus()
+                            && ui.input(|input| input.key_pressed(egui::Key::Enter))
+                        {
+                            search_requested = true;
+                        }
+                        if ui.button("Search").clicked() {
+                            search_requested = true;
+                        }
+                    });
+                });
+
                 if let Some(weather) = &self.weather {
+                    let location_name = self.location_name.as_deref().unwrap_or("Weather");
                     ui.label(
-                        egui::RichText::new("Auckland Weather")
+                        egui::RichText::new(format!("{} Weather", location_name))
                             .size(14.0)
                             .strong()
                     );
@@ -102,23 +133,31 @@ impl eframe::App for WeatherApp {
                         egui::RichText::new(format_time_hour(&weather.time))
                             .size(12.0)
                     );
-                } else if let Some(error) = &self.error {
-                    ui.label(format!("Error: {}", error));
                 } else {
-                    ui.label("Checkmate checking weather");
+                    ui.label("Checking weather...");
                     ui.add_space(6.0);
-                    ui.add(egui::Spinner::new().size(20.0));
+                }
+                if let Some(error) = &self.error {
+                    ui.label(format!("Error: {}", error));
+                }
+                if self.loading {
+                    ui.add(egui::Spinner::new().size(16.0));
                     ctx.request_repaint_after(Duration::from_millis(16));
                 }
             });
         });
+
+        if search_requested {
+            self.loading = true;
+            self.error = None;
+        }
     }
 }
 #[tokio::main]
 async fn main() -> Result<(), eframe::Error> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([180.0, 180.0])
+            .with_inner_size([200.0, 240.0])
             .with_resizable(true),
         ..Default::default()
     };
