@@ -10,12 +10,14 @@ use image::GenericImageView;
 use tokio;
 use std::sync::mpsc::{channel, Receiver};
 use std::time::Duration;
+
 struct WeatherApp {
     weather: Option<CurrentWeather>,
     loading: bool,
     error: Option<String>,
     receiver: Option<Receiver<Result<CurrentWeather, String>>>,
 }
+
 impl Default for WeatherApp {
     fn default() -> Self {
         Self {
@@ -26,6 +28,7 @@ impl Default for WeatherApp {
         }
     }
 }
+
 impl eframe::App for WeatherApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         if self.loading && self.weather.is_none() && self.error.is_none() {
@@ -115,7 +118,7 @@ impl eframe::App for WeatherApp {
 async fn main() -> Result<(), eframe::Error> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([200.0, 200.0])
+            .with_inner_size([180.0, 180.0])
             .with_resizable(true),
         ..Default::default()
     };
